@@ -4,8 +4,11 @@ import com.myFirstProject.myFirstProject.DTO.CartRequest;
 import com.myFirstProject.myFirstProject.DTO.CartResponseDTO;
 import com.myFirstProject.myFirstProject.DTO.MeResponse;
 import com.myFirstProject.myFirstProject.DTO.OrderRequest;
+import com.myFirstProject.myFirstProject.DTO.SimulationOrderResponse;
+import com.myFirstProject.myFirstProject.DTO.SimulationPaymentRequest;
 import com.myFirstProject.myFirstProject.Service.CartService;
 import com.myFirstProject.myFirstProject.Service.OrderService;
+import com.myFirstProject.myFirstProject.Service.PaymentSimulationService;
 import com.myFirstProject.myFirstProject.Service.UserService;
 import com.myFirstProject.myFirstProject.entity.Cart;
 import com.myFirstProject.myFirstProject.entity.Order;
@@ -33,6 +36,9 @@ public class UserController {
 
     @Autowired
  private OrderService orderService;
+
+    @Autowired
+    private PaymentSimulationService paymentSimulationService;
 
     @PostMapping("/cart")
     public ResponseEntity<ApiResponse<CartResponseDTO>> addCartItem(
@@ -132,11 +138,29 @@ public MeResponse getUser(@AuthenticationPrincipal Users user){
             @RequestBody OrderRequest request
     ) {
 
+        if ("SIMULATED".equalsIgnoreCase(request.getPaymentMethod())) {
+            throw new IllegalArgumentException("Use /users/payment/create and /users/payment/complete for simulated payments");
+        }
+
         return orderService.placeOrder(
                 user.getId(),
                 request.getAddress(),
                 request.getPaymentMethod()
         );
+    }
+
+    @PostMapping("/payment/create")
+    public SimulationOrderResponse createSimulatedOrder(
+            @AuthenticationPrincipal Users user,
+            @RequestBody OrderRequest request) {
+        return paymentSimulationService.createOrder(user.getId(), request.getAddress());
+    }
+
+    @PostMapping("/payment/complete")
+    public Order completeSimulatedPayment(
+            @AuthenticationPrincipal Users user,
+            @RequestBody SimulationPaymentRequest request) {
+        return paymentSimulationService.completePayment(user.getId(), request);
     }
     @GetMapping("/myorder")
     public List<Order> getMyOrders(

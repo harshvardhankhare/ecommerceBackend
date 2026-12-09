@@ -33,6 +33,8 @@ public class Order {
     private String paymentMethod;
     // COD, UPI, CARD
 
+    private String simulatedPaymentId;
+
     private String shippingAddress;
 
     private LocalDateTime createdAt;
